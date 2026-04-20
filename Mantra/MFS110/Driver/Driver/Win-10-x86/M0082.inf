@@ -1,0 +1,145 @@
+; Installation INF for the Mantra Embedded fingerprint Scanner USB Driver
+; All Window OS platforms.
+
+; (c) Copyright 2022 Mantra Softech (I) Pvt. Ltd.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=USB
+ClassGUID={36FC9E60-C465-11CF-8056-444553540000}
+provider=%USB_Provider%
+CatalogFile=M0082.cat
+DriverVer=12/12/2022,1.1.1.1
+
+[SourceDisksNames]
+1=%USB_Install%,,,
+
+[SourceDisksFiles]
+M0082.sys = 1
+M0082CI.dll=1
+
+[DestinationDirs]
+MEUSB.Files.Ext = 10,System32\Drivers
+CoInstaller_CopyFiles = 11
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+[Manufacturer]
+%USB_Provider%=M0082,NT,NTx86,NTamd64
+
+;for all platforms
+[M0082]
+%VID_2C0F&PID_1204.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1204
+%VID_2C0F&PID_1205.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1205
+
+[M0082.NT]
+%VID_2C0F&PID_1204.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1204
+%VID_2C0F&PID_1205.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1205
+
+[M0082.NTx86]
+%VID_2C0F&PID_1204.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1204
+%VID_2C0F&PID_1205.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1205
+
+[M0082.NTamd64]
+%VID_2C0F&PID_1204.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1204
+%VID_2C0F&PID_1205.DeviceDesc%=MEUSB, USB\VID_2C0F&PID_1205
+;==========================================================
+
+[MEUSB]
+CopyFiles=MEUSB.Files.Ext
+AddReg=MEUSB.AddReg
+
+[MEUSB.HW]
+AddReg=MEUSB.AddReg.Guid
+
+[MEUSB.Services]
+Addservice = MEUSB,2,MEUSB.AddService
+
+[MEUSB.NT]
+CopyFiles=MEUSB.Files.Ext
+AddReg=MEUSB.AddReg
+
+[MEUSB.NT.HW]
+AddReg=MEUSB.AddReg.Guid
+
+[MEUSB.NT.Services]
+Addservice = MEUSB,2,MEUSB.AddService
+
+[MEUSB.NTx86]
+CopyFiles=MEUSB.Files.Ext
+AddReg=MEUSB.AddReg
+
+[MEUSB.NTx86.HW]
+AddReg=MEUSB.AddReg.Guid
+
+[MEUSB.NTx86.Services]
+Addservice = MEUSB,2,MEUSB.AddService
+
+[MEUSB.NTamd64]
+CopyFiles=MEUSB.Files.Ext
+AddReg=MEUSB.AddReg
+
+[MEUSB.NTamd64.HW]
+AddReg=MEUSB.AddReg.Guid
+
+[MEUSB.NTamd64.Services]
+Addservice = MEUSB,2,MEUSB.AddService
+;==========================================================
+
+[MEUSB.AddReg.Guid]
+HKR,,DriverGUID,,%MEUSB.GUID%
+
+[MEUSB.Files.Ext]
+M0082.sys
+
+[MEUSB.AddReg]
+HKR,,DevLoader,,*ntkern
+HKR,,NTMPDriver,,M0082.sys
+HKR,,DriverBase,,M0082.sys
+HKR,"Parameters","MaximumTransferSize",0x10001,4096
+HKR,"Parameters","DebugLevel",0x10001,2
+HKR,,FriendlyName,,%USB_Description_MEUSB%
+
+[MEUSB.AddService]
+DisplayName    = %USB_Description_MEUSB%
+ServiceType    = 1                  ; SERVICE_KERNEL_DRIVER
+StartType      = 3                  ; SERVICE_DEMAND_START
+ErrorControl   = 1                  ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %10%\System32\Drivers\M0082.sys
+AddReg         = MEUSB.AddReg
+LoadOrderGroup = Base
+
+;-------------- WDF Coinstaller installation -----------------
+[MEUSB.NTamd64.CoInstallers]
+AddReg=CoInstaller_AddReg
+CopyFiles=CoInstaller_CopyFiles
+
+[MEUSB.NTx86.CoInstallers]
+AddReg=CoInstaller_AddReg
+CopyFiles=CoInstaller_CopyFiles
+
+[CoInstaller_CopyFiles]
+M0082CI.dll
+
+[CoInstaller_AddReg]
+HKR,,CoInstallers32,0x00010000, "M0082CI.dll,WdfCoInstaller"
+
+[MEUSB.NTamd64.Wdf]
+KmdfService = MEUSB, MEUSB_wdfsect
+
+[MEUSB.NTx86.Wdf]
+KmdfService = MEUSB, MEUSB_wdfsect
+
+[MEUSB_wdfsect]
+KmdfLibraryVersion = 1.11
+;===========================================================
+[Strings]
+USB_Provider    = "Mantra Softech India Pvt Ltd"
+USB_Company     = "Mantra Softech India Pvt Ltd"
+USB_Description_MEUSB = "Mantra MFS110 Scanner Driver"
+USB_Install     = "Mantra MFS110 Disk"
+VID_2C0F&PID_1204.DeviceDesc="Mantra_MFS110"
+VID_2C0F&PID_1205.DeviceDesc="Mantra_MFS110_Boot_Mode"
+MEUSB.GUID="{2424460D-3D9D-45A4-A66A-D9FEF89E490B}"
+MEUSB_Unused      = "."
